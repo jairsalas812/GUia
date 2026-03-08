@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberStudy · Seguridad Informática</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#f0f4f8; --surface:#ffffff; --surface2:#f8fafc;
+  --border:#dde3ea; --border2:#c8d2dc;
+  --text:#0f1923; --text2:#2d3f52; --muted:#5a7085; --muted2:#7a90a4;
+  --blue:#0066ff; --blue-bg:#e8f0ff; --blue-light:#dbeafe;
+  --purple:#7c3aed; --purple-bg:#f3eeff;
+  --red:#dc2626; --red-bg:#fff0f0;
+  --green:#059669; --green-bg:#e6faf4;
+  --amber:#d97706; --amber-bg:#fff8e6;
+  --teal:#0891b2; --teal-bg:#e0f7fa;
+  --correct:#059669; --wrong:#dc2626;
+  --mono:'JetBrains Mono',monospace;
+  --sans:'Inter',sans-serif;
+  --r:10px;
+  --sh:0 2px 8px rgba(0,0,0,0.07),0 0 0 1px rgba(0,0,0,0.04);
+  --sh-md:0 6px 24px rgba(0,0,0,0.1);
+  --sh-lg:0 16px 48px rgba(0,0,0,0.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;font-size:16px;line-height:1.6;overflow-x:hidden}
+
+/* ── SIDEBAR ── */
+.sidebar{position:fixed;top:0;left:0;width:256px;height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;transition:transform .3s;box-shadow:2px 0 12px rgba(0,0,0,.06)}
+.sb-logo{padding:1.5rem 1.25rem 1.25rem;border-bottom:1px solid var(--border)}
+.sb-badge{font-family:var(--mono);font-size:.6rem;color:var(--blue);letter-spacing:.12em;text-transform:uppercase;margin-bottom:.3rem;font-weight:600}
+.sb-title{font-size:1.4rem;font-weight:800;color:var(--text);letter-spacing:-.02em}
+.sb-title span{color:var(--blue)}
+.nav{padding:.75rem 0;flex:1;overflow-y:auto}
+.nav-sec{font-family:var(--mono);font-size:.6rem;color:var(--muted2);letter-spacing:.12em;text-transform:uppercase;padding:.9rem 1.25rem .35rem;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:.55rem;padding:.55rem 1.25rem;cursor:pointer;font-size:.88rem;font-weight:500;color:var(--muted);transition:all .15s;border-left:3px solid transparent}
+.nav-item:hover{color:var(--text);background:var(--bg)}
+.nav-item.active{color:var(--blue);border-left-color:var(--blue);background:var(--blue-bg);font-weight:600}
+.sb-footer{padding:1rem 1.25rem;border-top:1px solid var(--border);font-family:var(--mono);font-size:.65rem;color:var(--muted)}
+.xp-bar{background:var(--border);border-radius:3px;height:5px;margin-top:.4rem;overflow:hidden}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:3px;transition:width .5s}
+
+/* ── MAIN ── */
+.main{margin-left:256px;min-height:100vh}
+.topbar{position:sticky;top:0;background:rgba(240,244,248,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:.8rem 2rem;display:flex;align-items:center;justify-content:space-between;z-index:50}
+.tb-title{font-size:.78rem;font-weight:600;color:var(--muted)}
+.tb-stats{display:flex;gap:1.5rem;font-size:.78rem}
+.stat{display:flex;align-items:center;gap:.35rem}
+.stat-v{color:var(--blue);font-weight:700}
+.stat-l{color:var(--muted)}
+.content{padding:2.5rem 2rem;max-width:860px}
+
+/* ── PAGES ── */
+.page{display:none;animation:fadeIn .25s ease}
+.page.active{display:block}
+
+/* ── SEC TITLE ── */
+.sec-title{display:flex;align-items:center;gap:.75rem;margin-bottom:1.75rem;flex-wrap:wrap}
+.sec-title h2{font-size:1.75rem;font-weight:800;letter-spacing:-.025em}
+.chip{font-family:var(--mono);font-size:.65rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:.25rem .7rem;border-radius:20px;background:var(--blue-bg);color:var(--blue);border:1px solid #c0d4ff}
+
+/* ── HOME ── */
+.hero{margin-bottom:2.5rem}
+.hero-ey{font-family:var(--mono);font-size:.72rem;font-weight:600;color:var(--blue);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.6rem}
+.hero h1{font-size:clamp(2rem,4vw,3rem);font-weight:800;line-height:1.08;letter-spacing:-.03em;margin-bottom:.75rem}
+.hero h1 em{color:var(--blue);font-style:normal}
+.hero p{font-size:1rem;color:var(--muted);line-height:1.65;max-width:500px}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}
+.mod{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.5rem;cursor:pointer;transition:all .2s;box-shadow:var(--sh);position:relative;overflow:hidden}
+.mod::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.mod.cb::before{background:var(--blue)}.mod.cp::before{background:var(--purple)}.mod.cr::before{background:var(--red)}.mod.ca::before{background:var(--amber)}.mod.ct::before{background:var(--teal)}
+.mod:hover{transform:translateY(-3px);box-shadow:var(--sh-md);border-color:var(--border2)}
+.mod-ico{font-size:2rem;margin-bottom:.6rem}
+.mod-lbl{font-family:var(--mono);font-size:.62rem;font-weight:600;color:var(--muted2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.3rem}
+.mod-ttl{font-size:1rem;font-weight:700;color:var(--text);margin-bottom:.4rem}
+.mod-desc{font-size:.85rem;color:var(--muted);line-height:1.5;margin-bottom:.9rem}
+.mod-meta{display:flex;gap:.75rem;font-size:.75rem;color:var(--muted2);font-family:var(--mono)}
+
+/* ══════════════════════════════════════════
+   GLOSARIO — MODO PRESENTACIÓN
+══════════════════════════════════════════ */
+
+/* Layout: izquierda índice, derecha diapositiva */
+.glos-layout{display:grid;grid-template-columns:210px 1fr;gap:1.25rem;align-items:start}
+
+/* Panel izquierdo: lista de términos */
+.glos-index{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column;position:sticky;top:68px;max-height:calc(100vh - 90px)}
+.glos-search-wrap{padding:.65rem;border-bottom:1px solid var(--border)}
+.glos-search{width:100%;border:1.5px solid var(--border);border-radius:7px;padding:.45rem .7rem;font-family:var(--sans);font-size:.8rem;color:var(--text);outline:none;background:var(--bg);transition:border-color .2s}
+.glos-search:focus{border-color:var(--blue)}
+.glos-pills{display:flex;gap:.25rem;padding:.45rem .65rem;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.gpill{font-size:.6rem;font-weight:600;padding:.18rem .45rem;border-radius:10px;border:1px solid var(--border);color:var(--muted);background:transparent;cursor:pointer;transition:all .15s;font-family:var(--mono)}
+.gpill:hover,.gpill.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.glos-list{flex:1;overflow-y:auto;padding:.3rem 0}
+.glos-item{display:flex;align-items:center;gap:.5rem;padding:.5rem .8rem;cursor:pointer;font-size:.82rem;font-weight:500;color:var(--muted);transition:all .15s;border-left:3px solid transparent}
+.glos-item:hover{background:var(--bg);color:var(--text)}
+.glos-item.active{background:var(--blue-bg);color:var(--blue);border-left-color:var(--blue);font-weight:700}
+.glos-item .gi-ico{font-size:1rem;flex-shrink:0}
+.glos-item .gi-num{font-family:var(--mono);font-size:.58rem;color:var(--muted2);margin-left:auto;flex-shrink:0}
+
+/* Panel derecho: barra de progreso + diapositiva */
+.glos-slide-wrap{display:flex;flex-direction:column;gap:.85rem}
+
+/* Barra de progreso */
+.glos-progress{display:flex;align-items:center;gap:.75rem;font-family:var(--mono);font-size:.68rem;color:var(--muted)}
+.glos-prog-bar{flex:1;background:var(--border);height:6px;border-radius:3px;overflow:hidden}
+.glos-prog-fill{height:100%;border-radius:3px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+
+/* ── LA DIAPOSITIVA ──────────────────────────────
+   Diseño tipo presentación: fondo colorido, icono
+   protagonista, definición como texto principal.   */
+
+.glos-slide{
+  border-radius:20px;
+  box-shadow:var(--sh-lg);
+  display:flex;flex-direction:column;
+  animation:slideIn .35s cubic-bezier(.4,0,.2,1);
+  position:relative;overflow:hidden;
+  min-height:500px;
+}
+
+/* Zona superior coloreada con icono gigante */
+.gs-hero{
+  padding:2.25rem 2.5rem 2rem;
+  display:flex;align-items:flex-start;gap:1.5rem;
+  position:relative;
+}
+.gs-hero::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:rgba(0,0,0,.07);
+}
+
+/* El icono grande */
+.gs-big-icon{
+  font-size:3.8rem;line-height:1;flex-shrink:0;
+  filter:drop-shadow(0 4px 12px rgba(0,0,0,.15));
+  animation:iconPop .4s cubic-bezier(.34,1.56,.64,1);
+}
+
+.gs-hero-text{flex:1;min-width:0}
+
+/* Chip de categoría */
+.gs-tag{
+  display:inline-flex;align-items:center;gap:.35rem;
+  font-family:var(--mono);font-size:.62rem;font-weight:700;
+  letter-spacing:.09em;text-transform:uppercase;
+  padding:.22rem .65rem;border-radius:20px;
+  margin-bottom:.65rem;
+}
+.gs-tag.t-ataque{background:rgba(255,255,255,.35);color:#7f1d1d;border:1px solid rgba(127,29,29,.2)}
+.gs-tag.t-herramienta{background:rgba(255,255,255,.35);color:#1e3a5f;border:1px solid rgba(30,58,95,.2)}
+.gs-tag.t-concepto{background:rgba(255,255,255,.35);color:#3b0764;border:1px solid rgba(59,7,100,.2)}
+.gs-tag.t-proceso{background:rgba(255,255,255,.35);color:#78350f;border:1px solid rgba(120,53,15,.2)}
+.gs-tag.t-malware{background:rgba(255,255,255,.35);color:#4c1d95;border:1px solid rgba(76,29,149,.2)}
+
+/* Nombre del término — muy grande */
+.gs-name{
+  font-size:clamp(1.5rem,3vw,2.2rem);
+  font-weight:800;letter-spacing:-.04em;line-height:1.1;
+  color:rgba(0,0,0,.82);
+  text-shadow:0 1px 0 rgba(255,255,255,.4);
+}
+
+/* Zona blanca: definición + memo + nav */
+.gs-body{
+  background:#fff;
+  flex:1;display:flex;flex-direction:column;
+  padding:1.75rem 2.5rem 1.5rem;
+}
+
+/* Definición — EL CENTRO DEL APRENDIZAJE */
+.gs-def{
+  font-size:1.07rem;color:#1a2b3c;line-height:1.82;
+  font-weight:400;flex:1;
+  letter-spacing:.01em;
+}
+.gs-def strong{color:#0f1923;font-weight:700}
+
+/* Palabras clave */
+.gs-keys{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:1.1rem}
+.gs-key{
+  font-family:var(--mono);font-size:.68rem;font-weight:600;
+  padding:.22rem .6rem;border-radius:6px;
+  background:var(--bg);border:1px solid var(--border);color:var(--muted2);
+  transition:all .15s;cursor:default;
+}
+
+/* Bloque de memoria / analogía */
+.gs-memo{
+  margin-top:1.1rem;padding:.9rem 1.1rem;
+  background:var(--bg);border-radius:10px;
+  border-left:3px solid var(--blue);
+  display:flex;gap:.7rem;align-items:flex-start;
+}
+.gs-memo-ico{font-size:1.1rem;flex-shrink:0;margin-top:.1rem}
+.gs-memo-text{font-size:.86rem;color:var(--muted);line-height:1.6}
+.gs-memo-text strong{color:var(--text2);font-weight:600}
+
+/* Navegación en la zona blanca */
+.gs-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:1.4rem;padding-top:1.1rem;border-top:1px solid var(--border);
+}
+.gs-nav-info{font-family:var(--mono);font-size:.7rem;color:var(--muted2)}
+.gs-nav-btns{display:flex;gap:.6rem}
+
+/* Hint de teclado */
+.gs-kbd-hint{
+  display:flex;align-items:center;gap:.3rem;
+  font-family:var(--mono);font-size:.6rem;color:var(--muted2);
+}
+.gs-kbd{
+  background:var(--bg);border:1px solid var(--border2);
+  border-radius:4px;padding:.1rem .35rem;font-size:.6rem;
+  box-shadow:0 1px 0 var(--border2);
+}
+
+/* Colores de fondo por categoría */
+.gs-bg-ataque    { background:linear-gradient(135deg,#fef2f2,#fee2e2); }
+.gs-bg-herramienta{ background:linear-gradient(135deg,#eff6ff,#dbeafe); }
+.gs-bg-concepto  { background:linear-gradient(135deg,#faf5ff,#ede9fe); }
+.gs-bg-proceso   { background:linear-gradient(135deg,#fffbeb,#fef3c7); }
+.gs-bg-malware   { background:linear-gradient(135deg,#fdf4ff,#f3e8ff); }
+
+/* Barra de color en la parte superior de la slide */
+.glos-slide::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:5px;
+}
+.gs-bg-ataque::before    { background:linear-gradient(90deg,#dc2626,#f97316); }
+.gs-bg-herramienta::before{ background:linear-gradient(90deg,#0066ff,#06b6d4); }
+.gs-bg-concepto::before  { background:linear-gradient(90deg,#7c3aed,#6366f1); }
+.gs-bg-proceso::before   { background:linear-gradient(90deg,#d97706,#eab308); }
+.gs-bg-malware::before   { background:linear-gradient(90deg,#9333ea,#dc2626); }
+
+/* Barra de progreso por categoría */
+.gs-bg-ataque     ~ * .glos-prog-fill,
+.pb-ataque        { background:linear-gradient(90deg,#dc2626,#f97316); }
+.pb-herramienta   { background:linear-gradient(90deg,#0066ff,#06b6d4); }
+.pb-concepto      { background:linear-gradient(90deg,#7c3aed,#6366f1); }
+.pb-proceso       { background:linear-gradient(90deg,#d97706,#eab308); }
+.pb-malware       { background:linear-gradient(90deg,#9333ea,#dc2626); }
+
+@keyframes iconPop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.6rem 1.25rem;background:var(--blue);border:none;color:#fff;font-family:var(--sans);font-size:.85rem;font-weight:600;cursor:pointer;border-radius:7px;transition:all .15s}
+.btn:hover{background:#0052cc;transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,102,255,.3)}
+.btn.sec{background:var(--surface);color:var(--muted);border:1.5px solid var(--border)}
+.btn.sec:hover{background:var(--bg);color:var(--text);border-color:var(--border2);transform:none;box-shadow:none}
+.btn:disabled{opacity:.4;cursor:default;transform:none;box-shadow:none}
+.btn.hidden{display:none}
+
+/* ── QUIZ ── */
+.qmeta{display:flex;gap:.6rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.qchip{font-size:.8rem;font-weight:500;padding:.35rem .8rem;border:1px solid var(--border);border-radius:20px;color:var(--muted);background:var(--surface)}
+.prog-hd{display:flex;justify-content:space-between;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:.5rem}
+.prog-hd .slive{color:var(--green)}
+.prog-tr{background:var(--border);height:5px;border-radius:3px;margin-bottom:1.5rem;overflow:hidden}
+.prog-fi{height:100%;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:3px;transition:width .4s}
+.qcard{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);padding:1.75rem;box-shadow:var(--sh);animation:slideIn .3s ease}
+.qnum{font-family:var(--mono);font-size:.65rem;font-weight:600;color:var(--blue);background:var(--blue-bg);padding:.2rem .6rem;border-radius:4px;display:inline-block;margin-bottom:.75rem}
+.qtxt{font-size:1.1rem;font-weight:700;line-height:1.5;color:var(--text);margin-bottom:1.25rem}
+.opts{display:flex;flex-direction:column;gap:.55rem}
+.opt{display:flex;align-items:flex-start;gap:.75rem;padding:.85rem 1rem;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;transition:all .15s;background:var(--bg);color:var(--text);text-align:left;font-family:var(--sans);font-size:.95rem;line-height:1.45;width:100%;font-weight:500}
+.opt:hover:not(.locked){border-color:var(--blue);background:var(--blue-bg)}
+.opt .ltr{font-family:var(--mono);font-size:.72rem;font-weight:700;color:var(--muted2);flex-shrink:0;background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:.1rem .35rem;min-width:24px;text-align:center;transition:all .15s;margin-top:.1rem}
+.opt:hover:not(.locked) .ltr{background:var(--blue);color:#fff;border-color:var(--blue)}
+.opt.correct{border-color:var(--green);background:var(--green-bg)}
+.opt.correct .ltr{background:var(--green);color:#fff;border-color:var(--green)}
+.opt.wrong{border-color:var(--red);background:var(--red-bg)}
+.opt.wrong .ltr{background:var(--red);color:#fff;border-color:var(--red)}
+.opt.locked{cursor:default}
+.fb{margin-top:1rem;padding:1rem 1.1rem;border-radius:8px;font-size:.9rem;line-height:1.6;display:none;font-weight:500}
+.fb.show{display:block;animation:fadeIn .2s}
+.fb.ok{background:var(--green-bg);border:1.5px solid #6ee7b7;color:#065f46}
+.fb.fail{background:var(--red-bg);border:1.5px solid #fca5a5;color:#991b1b}
+.btn-row{margin-top:1.25rem;display:flex;gap:.6rem;flex-wrap:wrap}
+.score-wrap{text-align:center;max-width:440px;margin:0 auto}
+.score-ring{width:130px;height:130px;border-radius:50%;background:var(--blue-bg);border:4px solid var(--blue);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:1.5rem auto;box-shadow:0 0 0 8px rgba(0,102,255,.08)}
+.score-big{font-size:2.8rem;font-weight:800;color:var(--blue);line-height:1}
+.score-of{font-size:.75rem;color:var(--muted);font-family:var(--mono)}
+.score-ttl{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;margin-bottom:.4rem}
+.score-msg{font-size:.92rem;color:var(--muted);line-height:1.6;margin-bottom:1.75rem}
+
+/* ── RISK ── */
+.steps-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-bottom:1.25rem}
+.spill{display:flex;align-items:center;gap:.5rem;background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:.65rem .9rem;font-size:.83rem;font-weight:600;cursor:pointer;transition:all .15s;color:var(--muted);box-shadow:var(--sh)}
+.spill .sn{width:22px;height:22px;border-radius:50%;background:var(--bg);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.62rem;font-weight:700;color:var(--muted);flex-shrink:0}
+.spill:hover,.spill.active{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+.spill.active .sn{background:var(--blue);color:#fff;border-color:var(--blue)}
+.step-det{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);padding:1.5rem;display:none;animation:fadeIn .2s;box-shadow:var(--sh)}
+.step-det.show{display:block}
+.step-det h4{font-size:1.05rem;font-weight:700;color:var(--blue);margin-bottom:.5rem}
+.step-det p{font-size:.93rem;color:var(--text2);line-height:1.65;margin-bottom:.9rem}
+.step-det li{font-size:.9rem;color:var(--text2);padding:.5rem .9rem;background:var(--bg);border-radius:6px;border-left:3px solid var(--blue);line-height:1.5;list-style:none;margin-bottom:.4rem}
+.rtw{overflow-x:auto;border-radius:var(--r);border:1.5px solid var(--border);box-shadow:var(--sh)}
+.rtbl{width:100%;border-collapse:collapse;font-size:.88rem}
+.rtbl th{background:var(--bg);padding:.8rem 1rem;text-align:left;font-family:var(--mono);font-size:.67rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);border-bottom:1.5px solid var(--border);font-weight:700}
+.rtbl td{padding:.8rem 1rem;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top;line-height:1.5}
+.rtbl tr:last-child td{border-bottom:none}
+.rtbl tr:hover td{background:var(--bg)}
+.rtbl td strong{color:var(--text);font-weight:700}
+.rv{font-family:var(--mono);font-weight:800;font-size:.88rem;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:6px}
+.rv-c{background:var(--red-bg);color:var(--red);border:1.5px solid #fca5a5}
+.rv-h{background:var(--amber-bg);color:var(--amber);border:1.5px solid #fcd34d}
+.rv-m{background:var(--blue-bg);color:var(--blue);border:1.5px solid #c0d4ff}
+.ibox{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);padding:1.25rem;box-shadow:var(--sh);margin-top:1.5rem}
+.ibox h4{font-size:.95rem;font-weight:700;color:var(--blue);margin-bottom:.75rem}
+.ibox li{font-size:.9rem;color:var(--text2);padding:.45rem .85rem;background:var(--bg);border-radius:6px;border-left:3px solid var(--blue);line-height:1.5;margin-bottom:.4rem;list-style:none}
+.slbl{font-family:var(--mono);font-size:.7rem;font-weight:700;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin:1.75rem 0 .75rem}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.5rem}
+.tgi{font-size:.88rem;color:var(--text2);padding:.5rem .9rem;background:var(--surface);border:1px solid var(--border);border-radius:6px;border-left:3px solid var(--red);box-shadow:var(--sh);line-height:1.45}
+.tgi.v{border-left-color:var(--purple)}
+
+/* Mobile */
+.mob-tog{display:none;position:fixed;top:.75rem;left:.75rem;z-index:200;background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:.45rem .65rem;cursor:pointer;font-size:1.1rem;color:var(--text);box-shadow:var(--sh)}
+@media(max-width:900px){
+  .glos-layout{grid-template-columns:175px 1fr}
+}
+@media(max-width:768px){
+  .mob-tog{display:block}
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0);box-shadow:var(--sh-md)}
+  .main{margin-left:0}
+  .content{padding:4.5rem 1rem 2rem}
+  .topbar{padding:.7rem 1rem .7rem 4rem}
+  .mods{grid-template-columns:1fr}
+  .steps-row{grid-template-columns:1fr 1fr}
+  .glos-layout{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .glos-index{position:relative;top:auto;max-height:200px}
+  .gs-hero{padding:1.5rem 1.5rem 1.25rem}
+  .gs-body{padding:1.25rem 1.5rem 1.25rem}
+  .gs-big-icon{font-size:2.6rem}
+  .gs-name{font-size:1.4rem}
+  .gs-def{font-size:.97rem}
+}
+
+/* Animations */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<button class="mob-tog" onclick="toggleSB()">☰</button>
+
+<nav class="sidebar" id="sb">
+  <div class="sb-logo">
+    <div class="sb-badge">// plataforma de estudio</div>
+    <div class="sb-title">Cyber<span>Study</span></div>
+  </div>
+  <div class="nav">
+    <div class="nav-sec">Inicio</div>
+    <div class="nav-item active" onclick="nav('home',this)"><span>⌂</span> Dashboard</div>
+    <div class="nav-sec">Semana 1</div>
+    <div class="nav-item" onclick="nav('glos1',this)"><span>📖</span> Glosario · CIA & A–D</div>
+    <div class="nav-item" onclick="nav('quiz1',this)"><span>✏️</span> Quiz Semana 1</div>
+    <div class="nav-sec">Semana 2</div>
+    <div class="nav-item" onclick="nav('glos2',this)"><span>📖</span> Glosario · E–Z</div>
+    <div class="nav-item" onclick="nav('quiz2',this)"><span>✏️</span> Quiz Semana 2</div>
+    <div class="nav-sec">Análisis de Riesgo</div>
+    <div class="nav-item" onclick="nav('risk1',this)"><span>📋</span> Metodología</div>
+    <div class="nav-item" onclick="nav('risk2',this)"><span>🏭</span> Caso: Refresquera</div>
+    <div class="nav-item" onclick="nav('risk3',this)"><span>🛍️</span> Caso: APPLETWO</div>
+    <div class="nav-item" onclick="nav('quizrisk',this)"><span>✏️</span> Quiz Análisis Riesgo</div>
+  </div>
+  <div class="sb-footer">
+    XP Total: <strong id="xpv" style="color:var(--blue)">0</strong> pts
+    <div class="xp-bar"><div class="xp-fill" id="xpf" style="width:0%"></div></div>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="topbar">
+    <div class="tb-title">Seguridad de la Información &amp; Criptografía · Examen</div>
+    <div class="tb-stats">
+      <div class="stat"><span class="stat-v" id="stc">0</span><span class="stat-l"> correctas</span></div>
+      <div class="stat"><span class="stat-v" id="stq">0</span><span class="stat-l"> quizzes</span></div>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- HOME -->
+    <div class="page active" id="page-home">
+      <div class="hero">
+        <div class="hero-ey">// Seguridad Informática — Parcial</div>
+        <h1>Estudia.<br><em>Practica.</em><br>Aprueba.</h1>
+        <p>Tu plataforma de estudio con glosarios interactivos, quizzes y casos reales de análisis de riesgo.</p>
+      </div>
+      <div class="mods">
+        <div class="mod cb" onclick="nav('glos1',null)"><div class="mod-ico">📖</div><div class="mod-lbl">Semana 1</div><div class="mod-ttl">Glosario CIA + A–D</div><div class="mod-desc">Aprende cada concepto como una diapositiva — enfocado, sin distracciones.</div><div class="mod-meta"><span>📚 24 términos</span></div></div>
+        <div class="mod cp" onclick="nav('glos2',null)"><div class="mod-ico">📖</div><div class="mod-lbl">Semana 2</div><div class="mod-ttl">Glosario E–Z</div><div class="mod-desc">Exploit, Ransomware, XSS, Zero-Day y muchos más con iconos y memoria visual.</div><div class="mod-meta"><span>📚 28 términos</span></div></div>
+        <div class="mod cb" onclick="nav('quiz1',null)"><div class="mod-ico">✏️</div><div class="mod-lbl">Semana 1</div><div class="mod-ttl">Quiz — CIA, APT, DLP, BIA…</div><div class="mod-desc">15 preguntas sobre los conceptos fundamentales.</div><div class="mod-meta"><span>📝 15 preguntas</span><span>⏱ ~5 min</span></div></div>
+        <div class="mod cp" onclick="nav('quiz2',null)"><div class="mod-ico">✏️</div><div class="mod-lbl">Semana 2</div><div class="mod-ttl">Quiz — Exploit, IDS, Ransomware…</div><div class="mod-desc">15 preguntas sobre definiciones avanzadas.</div><div class="mod-meta"><span>📝 15 preguntas</span><span>⏱ ~5 min</span></div></div>
+        <div class="mod cr" onclick="nav('quizrisk',null)"><div class="mod-ico">✏️</div><div class="mod-lbl">Análisis de Riesgo</div><div class="mod-ttl">Quiz — Metodología y Casos</div><div class="mod-desc">10 preguntas sobre los casos prácticos reales.</div><div class="mod-meta"><span>📝 10 preguntas</span><span>⏱ ~4 min</span></div></div>
+        <div class="mod ca" onclick="nav('risk1',null)"><div class="mod-ico">🔍</div><div class="mod-lbl">Análisis de Riesgo</div><div class="mod-ttl">Metodología + Casos</div><div class="mod-desc">6 pasos del análisis, amenazas, vulnerabilidades y casos APPLETWO y Refresquera.</div><div class="mod-meta"><span>📋 2 casos</span></div></div>
+      </div>
+    </div>
+
+    <!-- GLOSARIO S1 -->
+    <div class="page" id="page-glos1">
+      <div class="sec-title"><h2>Glosario · Semana 1</h2><span class="chip" id="g1-chip">CIA + A → D</span></div>
+      <div class="glos-layout">
+        <div class="glos-index">
+          <div class="glos-search-wrap"><input class="glos-search" id="gsearch1" placeholder="🔍 Buscar…" oninput="gSearch('g1')"></div>
+          <div class="glos-pills" id="gpills1">
+            <button class="gpill active" onclick="gTag('g1','all',this)">Todos</button>
+            <button class="gpill" onclick="gTag('g1','concepto',this)">Concepto</button>
+            <button class="gpill" onclick="gTag('g1','ataque',this)">Ataque</button>
+            <button class="gpill" onclick="gTag('g1','herramienta',this)">Herramienta</button>
+            <button class="gpill" onclick="gTag('g1','proceso',this)">Proceso</button>
+            <button class="gpill" onclick="gTag('g1','malware',this)">Malware</button>
+          </div>
+          <div class="glos-list" id="glist1"></div>
+        </div>
+        <div class="glos-slide-wrap">
+          <div class="glos-progress">
+            <span id="g1-plab">1 / 24</span>
+            <div class="glos-prog-bar"><div class="glos-prog-fill" id="g1-pbar" style="width:4%"></div></div>
+            <span id="g1-ptag" style="font-size:.65rem;padding:.15rem .5rem;border-radius:10px;background:var(--blue-bg);color:var(--blue);">concepto</span>
+          </div>
+          <div id="gslide1"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GLOSARIO S2 -->
+    <div class="page" id="page-glos2">
+      <div class="sec-title"><h2>Glosario · Semana 2</h2><span class="chip" id="g2-chip">E → Z</span></div>
+      <div class="glos-layout">
+        <div class="glos-index">
+          <div class="glos-search-wrap"><input class="glos-search" id="gsearch2" placeholder="🔍 Buscar…" oninput="gSearch('g2')"></div>
+          <div class="glos-pills" id="gpills2">
+            <button class="gpill active" onclick="gTag('g2','all',this)">Todos</button>
+            <button class="gpill" onclick="gTag('g2','concepto',this)">Concepto</button>
+            <button class="gpill" onclick="gTag('g2','ataque',this)">Ataque</button>
+            <button class="gpill" onclick="gTag('g2','herramienta',this)">Herramienta</button>
+            <button class="gpill" onclick="gTag('g2','proceso',this)">Proceso</button>
+            <button class="gpill" onclick="gTag('g2','malware',this)">Malware</button>
+          </div>
+          <div class="glos-list" id="glist2"></div>
+        </div>
+        <div class="glos-slide-wrap">
+          <div class="glos-progress">
+            <span id="g2-plab">1 / 28</span>
+            <div class="glos-prog-bar"><div class="glos-prog-fill" id="g2-pbar" style="width:4%"></div></div>
+            <span id="g2-ptag" style="font-size:.65rem;padding:.15rem .5rem;border-radius:10px;background:var(--blue-bg);color:var(--blue);">concepto</span>
+          </div>
+          <div id="gslide2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ S1 -->
+    <div class="page" id="page-quiz1">
+      <div class="sec-title"><h2>Quiz · Semana 1</h2><span class="chip">15 preguntas</span></div>
+      <div class="qmeta"><span class="qchip">📚 CIA, APT, BIA, DLP, CVE, Botnet, 2FA…</span><span class="qchip">⏱ ~5 min</span></div>
+      <div id="q1-area"></div>
+    </div>
+
+    <!-- QUIZ S2 -->
+    <div class="page" id="page-quiz2">
+      <div class="sec-title"><h2>Quiz · Semana 2</h2><span class="chip">15 preguntas</span></div>
+      <div class="qmeta"><span class="qchip">📚 Exploit, Gusano, IDS/IPS, Ransomware, XSS, Zero-Day…</span><span class="qchip">⏱ ~5 min</span></div>
+      <div id="q2-area"></div>
+    </div>
+
+    <!-- RISK 1 -->
+    <div class="page" id="page-risk1">
+      <div class="sec-title"><h2>Metodología de Análisis de Riesgo</h2></div>
+      <p style="font-size:.97rem;color:var(--muted);line-height:1.7;margin-bottom:1.75rem;max-width:640px">El análisis de riesgo responde: <strong>¿qué protegemos?</strong>, <strong>¿qué puede pasar?</strong> y <strong>¿qué tan grave sería?</strong></p>
+      <div class="steps-row" id="steps-row">
+        <div class="spill active" onclick="showStep(0,this)"><span class="sn">1</span>Alcance</div>
+        <div class="spill" onclick="showStep(1,this)"><span class="sn">2</span>Activos</div>
+        <div class="spill" onclick="showStep(2,this)"><span class="sn">3</span>Amenazas</div>
+        <div class="spill" onclick="showStep(3,this)"><span class="sn">4</span>Vulnerabilidades</div>
+        <div class="spill" onclick="showStep(4,this)"><span class="sn">5</span>Cálculo</div>
+        <div class="spill" onclick="showStep(5,this)"><span class="sn">6</span>Tratamiento</div>
+      </div>
+      <div id="step-det-wrap" style="margin-bottom:2rem"></div>
+      <div class="slbl">Amenazas comunes</div>
+      <div class="tgrid" id="threats-grid"></div>
+      <div class="slbl" style="margin-top:1.5rem">Vulnerabilidades comunes</div>
+      <div class="tgrid" id="vulns-grid"></div>
+    </div>
+
+    <!-- RISK 2 -->
+    <div class="page" id="page-risk2">
+      <div class="sec-title"><h2>Caso Práctico</h2><span class="chip">Planta Refresquera · Puerto Rico</span></div>
+      <p style="font-size:.95rem;color:var(--muted);margin-bottom:1.5rem;line-height:1.65">7 activos informáticos críticos analizados.</p>
+      <div class="rtw">
+        <table class="rtbl">
+          <thead><tr><th>Activo</th><th>Amenaza</th><th>Vulnerabilidad</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Servidor ERP</strong><br><small style="color:var(--muted)">Inventario, finanzas, logística</small></td><td>Ransomware, acceso no autorizado</td><td>Contraseñas débiles, sin segmentación, sin parches</td></tr>
+            <tr><td><strong>SCADA / PLC</strong><br><small style="color:var(--muted)">Control de producción</small></td><td>Intrusión remota, manipulación de procesos</td><td>Conexión IT/OT insegura, credenciales compartidas, sin IDS</td></tr>
+            <tr><td><strong>BD de Fórmulas</strong><br><small style="color:var(--muted)">Recetas de bebidas</small></td><td>Robo de propiedad intelectual</td><td>Sin cifrado, accesos no controlados, respaldos sin seguridad</td></tr>
+            <tr><td><strong>Estaciones Admin</strong></td><td>Malware, phishing</td><td>Sin capacitación, software sin actualizar, privilegios excesivos</td></tr>
+            <tr><td><strong>Correo Corporativo</strong></td><td>Phishing, suplantación</td><td>Sin MFA, sin filtros antispam, config insegura</td></tr>
+            <tr><td><strong>Red (routers/FW)</strong></td><td>DDoS, intrusión, sniffing</td><td>Config por defecto, firmware sin actualizar, sin VLANs</td></tr>
+            <tr><td><strong>Respaldo en Nube</strong></td><td>Acceso no autorizado, ransomware en sync</td><td>Sin cifrado en tránsito, sin MFA, sin pruebas de recuperación</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RISK 3 -->
+    <div class="page" id="page-risk3">
+      <div class="sec-title"><h2>Caso Práctico</h2><span class="chip">APPLETWO · Los Ángeles, CA</span></div>
+      <p style="font-size:.95rem;color:var(--muted);margin-bottom:1.5rem;line-height:1.65">Cadena de tiendas tecnológicas. Escala: <strong>P × I</strong> (1–5 cada uno).</p>
+      <div class="rtw" style="margin-bottom:1.5rem">
+        <table class="rtbl">
+          <thead><tr><th>Riesgo</th><th>P</th><th>I</th><th>P×I</th><th>Mitigación</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Ransomware en producción</strong></td><td>4</td><td>5</td><td><span class="rv rv-c">20</span></td><td>Respaldos offline, segmentación, antivirus avanzado</td></tr>
+            <tr><td><strong>Acceso no autorizado ERP</strong></td><td>3</td><td>4</td><td><span class="rv rv-h">12</span></td><td>2FA + monitoreo de accesos</td></tr>
+            <tr><td><strong>Robo de datos de clientes</strong></td><td>4</td><td>5</td><td><span class="rv rv-c">20</span></td><td>Cifrado de BD + acceso restrictivo</td></tr>
+            <tr><td><strong>Ataque DDoS a la web</strong></td><td>3</td><td>4</td><td><span class="rv rv-h">12</span></td><td>WAF + servicios anti-DDoS</td></tr>
+            <tr><td><strong>Phishing a empleados</strong></td><td>5</td><td>3</td><td><span class="rv rv-h">15</span></td><td>Capacitación + simulaciones de phishing</td></tr>
+            <tr><td><strong>Acceso no autorizado red</strong></td><td>4</td><td>4</td><td><span class="rv rv-h">16</span></td><td>VLANs + firewall robusto + políticas</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="ibox"><h4>Plan de Monitoreo Continuo</h4><ul>
+        <li>Implementación de SOC para supervisar amenazas en tiempo real</li>
+        <li>Pruebas de penetración y auditorías anuales de seguridad</li>
+        <li>Plan de respuesta ante incidentes con protocolos de restauración</li>
+        <li>Cumplimiento: CCPA (California) y PCI-DSS para transacciones con tarjetas</li>
+      </ul></div>
+    </div>
+
+    <!-- QUIZ RIESGO -->
+    <div class="page" id="page-quizrisk">
+      <div class="sec-title"><h2>Quiz · Análisis de Riesgo</h2><span class="chip">10 preguntas</span></div>
+      <div class="qmeta"><span class="qchip">📚 Metodología + casos prácticos</span><span class="qchip">⏱ ~4 min</span></div>
+      <div id="qr-area"></div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+// ════════════════════════════════
+//  DATOS
+// ════════════════════════════════
+// icon, memo (tip visual), keys (palabras clave)
+const GLOS1 = [
+  {name:'Confidencialidad',tag:'concepto',icon:'🔒',
+   def:'Solo los usuarios <strong>autorizados</strong> pueden acceder a la información. Es el pilar <strong>"C"</strong> del modelo CIA de seguridad informática. Si un dato llega a alguien que no debería verlo, se rompió la confidencialidad.',
+   memo:'Imagina un diario con candado: solo tú tienes la llave.',
+   keys:['CIA','Acceso autorizado','Privacidad']},
+
+  {name:'Integridad',tag:'concepto',icon:'✅',
+   def:'La información <strong>no se modifica sin autorización</strong>. Garantiza que los datos son exactos y no han sido alterados por alguien no autorizado, ni durante el almacenamiento ni durante la transmisión.',
+   memo:'Como un sello de garantía en un frasco: si está roto, alguien lo tocó.',
+   keys:['CIA','Datos exactos','Sin alteración']},
+
+  {name:'Disponibilidad',tag:'concepto',icon:'🟢',
+   def:'Los datos y sistemas están <strong>accesibles cuando se necesitan</strong>. Si un sistema está caído o bloqueado, se viola la disponibilidad, aunque los datos no hayan sido robados ni modificados.',
+   memo:'Como un cajero automático: tiene que funcionar las 24 hrs, no solo cuando quieras.',
+   keys:['CIA','Uptime','Sin interrupciones']},
+
+  {name:'Regla 3-2-1',tag:'proceso',icon:'💾',
+   def:'Estrategia de respaldo: <strong>3</strong> copias de la información, en <strong>2</strong> tipos distintos de medios de almacenamiento, con <strong>1</strong> respaldo en un lugar físico diferente (offsite). Protege ante fallas de hardware, incendios o ransomware.',
+   memo:'3 copias → 2 medios → 1 fuera del sitio. Repítelo.',
+   keys:['Respaldo','Backup','Offsite','Redundancia']},
+
+  {name:'Activo de Información',tag:'concepto',icon:'🏦',
+   def:'Cualquier elemento que tenga <strong>valor para la organización</strong> y esté relacionado con la información: datos, aplicaciones, equipos, personal, redes e instalaciones. Todo lo que vale la pena proteger es un activo.',
+   memo:'Pregúntate: "¿Si esto desaparece, nos afecta?" → Es un activo.',
+   keys:['Valor','Organización','Proteger','Recursos']},
+
+  {name:'Amenaza',tag:'concepto',icon:'⚡',
+   def:'Circunstancia desfavorable que <strong>puede ocurrir</strong> y que tiene consecuencias negativas sobre los activos: indisponibilidad, funcionamiento incorrecto o pérdida de valor. Puede ser <strong>natural, accidental o intencionada</strong>.',
+   memo:'La amenaza es el "qué puede pasar". Aún no ocurrió, pero podría.',
+   keys:['Riesgo potencial','Natural','Accidental','Intencionada']},
+
+  {name:'APT — Advanced Persistent Threat',tag:'ataque',icon:'🕵️',
+   def:'Ataque <strong>sigiloso y prolongado</strong>, patrocinado por estados, mafias o empresas. Permanece activo y oculto durante mucho tiempo usando diferentes técnicas. Su objetivo: espiar, exfiltrar datos o sabotear. Aprovecha vulnerabilidades <strong>Zero-Day</strong>.',
+   memo:'APT = El espía profesional del mundo digital. No entra y sale rápido, se queda meses.',
+   keys:['Sigilo','Zero-Day','Espionaje','Estado patrocinado']},
+
+  {name:'Análisis de Riesgos',tag:'proceso',icon:'🔬',
+   def:'Proceso que identifica <strong>activos, vulnerabilidades y amenazas</strong>, calcula la probabilidad e impacto de cada riesgo, y determina los controles adecuados para tratarlos. Es la base de toda estrategia de ciberseguridad.',
+   memo:'Primero conoce el problema antes de atacarlo. Identificar → evaluar → controlar.',
+   keys:['Identificar','Evaluar','Controlar','P × I']},
+
+  {name:'Análisis de Vulnerabilidades',tag:'proceso',icon:'🧪',
+   def:'Búsqueda y documentación de <strong>fallos y debilidades</strong> físicas (incendios, acceso físico) y lógicas (configuraciones, software sin parchear) que puedan ser explotadas. Al finalizar, propone <strong>vías de mitigación</strong> para corregirlas.',
+   memo:'Es el "chequeo médico" del sistema: buscar enfermedades antes de que te enfermen.',
+   keys:['Fallos','Debilidades','Mitigación','Físico','Lógico']},
+
+  {name:'Auditoría de Seguridad',tag:'proceso',icon:'📋',
+   def:'Estudio realizado por profesionales TI que <strong>identifica, enumera y describe</strong> las vulnerabilidades en estaciones de trabajo, redes, servidores y aplicaciones de una organización. Es una revisión exhaustiva y sistemática.',
+   memo:'Como una inspección oficial: alguien externo revisa que todo esté en orden.',
+   keys:['Inspección','Profesionales','Vulnerabilidades','Sistemático']},
+
+  {name:'BIA — Business Impact Analysis',tag:'proceso',icon:'📉',
+   def:'Informe que muestra el <strong>costo de interrumpir procesos críticos</strong> de negocio. Asigna criticidad a cada proceso, define objetivos de recuperación (RPO/RTO) y determina cuánto tiempo puede estar caído cada sistema antes de causar daño grave.',
+   memo:'BIA = "¿Cuánto dinero perdemos si esto se cae?" Cuantifica el dolor antes de que pase.',
+   keys:['Costo','Recuperación','RPO','RTO','Criticidad']},
+
+  {name:'Botnet',tag:'ataque',icon:'🤖',
+   def:'Red de equipos infectados (<strong>bots</strong>) controlados remotamente por un atacante mediante un servidor <strong>C&C (Command & Control)</strong>. Se usan para spam masivo, ataques DDoS y más. Existen también botnets P2P sin servidor central.',
+   memo:'Imagina un ejército de zombies: cada PC infectada obedece órdenes sin que su dueño lo sepa.',
+   keys:['Bots','C&C','DDoS','Spam','Zombies']},
+
+  {name:'Brecha de Seguridad',tag:'concepto',icon:'💥',
+   def:'Violación que ocasiona <strong>destrucción, pérdida, alteración o acceso no autorizado</strong> a datos personales durante su transmisión, almacenamiento o tratamiento. No solo es el robo de datos: también modificarlos o destruirlos cuenta.',
+   memo:'Una brecha es cualquier agujero por donde salió o entró algo que no debía.',
+   keys:['Violación','Datos personales','Acceso no autorizado','GDPR']},
+
+  {name:'CERT',tag:'herramienta',icon:'🚨',
+   def:'<strong>Computer Emergency Response Team</strong>. Equipo de expertos en seguridad responsable de responder ante incidencias. Publica <strong>alertas de amenazas y vulnerabilidades</strong> y ofrece ayuda técnica para mejorar la seguridad de sistemas y redes.',
+   memo:'Es como los bomberos de la ciberseguridad: llegan cuando hay una emergencia digital.',
+   keys:['Respuesta','Emergencias','Alertas','Equipo experto']},
+
+  {name:'Cracker',tag:'ataque',icon:'🦹',
+   def:'Persona que accede de forma <strong>no autorizada</strong> a sistemas informáticos con finalidad maliciosa: robar datos, causar daños o interrumpir servicios. A diferencia del <strong>hacker</strong> (ético), el cracker actúa con intenciones dañinas.',
+   memo:'Hacker ≠ Cracker. El hacker encuentra el problema; el cracker lo explota.',
+   keys:['No autorizado','Malicioso','Diferente al hacker']},
+
+  {name:'Criptografía',tag:'concepto',icon:'🔐',
+   def:'Técnica que <strong>cifra un mensaje</strong> (texto en claro) convirtiéndolo en un criptograma ilegible. Tipos: <strong>Simétrica</strong> (una clave compartida, más rápida) y <strong>Asimétrica</strong> (par de claves pública/privada, más segura para intercambiar datos).',
+   memo:'Simétrica = un candado con una llave. Asimétrica = un buzón con ranura: cualquiera mete, solo tú sacas.',
+   keys:['Cifrado','Simétrica','Asimétrica','Clave pública','Clave privada']},
+
+  {name:'CVE / CVSS',tag:'herramienta',icon:'📊',
+   def:'<strong>CVE</strong> (Common Vulnerabilities and Exposures): listado oficial de vulnerabilidades conocidas con descripción, versiones afectadas y soluciones. <strong>CVSS</strong> (Common Vulnerability Scoring System): puntuación del 0 al 10 que cuantifica la gravedad de cada vulnerabilidad.',
+   memo:'CVE = la lista. CVSS = la nota de peligrosidad. CVE-2021-44228 fue Log4Shell: CVSS 10.0 (crítico).',
+   keys:['Vulnerabilidades conocidas','Puntuación','Log4Shell','Parches']},
+
+  {name:'Defacement',tag:'ataque',icon:'🎨',
+   def:'Ataque que <strong>modifica la apariencia visual</strong> de un sitio web sin permiso. El atacante obtuvo acceso mediante errores de programación, bugs del servidor o mala administración. Es como grafitear la fachada digital de una empresa.',
+   memo:'Como pintarrajear el escaparate de una tienda: no robaron nada, pero hicieron daño visible.',
+   keys:['Web','Modificación visual','Acceso ilegítimo']},
+
+  {name:'DoS / DDoS',tag:'ataque',icon:'🌊',
+   def:'<strong>DoS</strong> (Denial of Service): satura un sistema con peticiones hasta dejarlo fuera de servicio. <strong>DDoS</strong> (Distributed): igual pero desde <strong>múltiples orígenes simultáneos</strong>, siendo más efectivo y mucho más difícil de bloquear y rastrear.',
+   memo:'DoS = una persona bloqueando la puerta. DDoS = mil personas al mismo tiempo.',
+   keys:['Saturación','Múltiples orígenes','Botnet','Caída de servicio']},
+
+  {name:'DLP — Data Loss Prevention',tag:'herramienta',icon:'🛡️',
+   def:'Herramientas que <strong>previenen fugas de información</strong> originadas dentro de la propia organización, usando <strong>inteligencia artificial activa</strong> para monitorizar, detectar y bloquear el acceso o transferencia de datos sensibles según las acciones de los usuarios.',
+   memo:'DLP es el guardia de seguridad que revisa lo que sacas de la empresa, no lo que entra.',
+   keys:['Fuga interna','IA','Monitoreo','Bloquear','Datos sensibles']},
+
+  {name:'2FA — Doble Factor de Autenticación',tag:'concepto',icon:'📱',
+   def:'Añade un <strong>segundo factor</strong> de verificación además de la contraseña: algo que tienes (SMS, app), algo que eres (huella, Face ID) o algo que generas (OTP). Aunque roben tu contraseña, sin el segundo factor no pueden entrar.',
+   memo:'Contraseña = llave de tu casa. 2FA = además necesitas tu huella para abrir.',
+   keys:['Segundo factor','OTP','Biometría','SMS','Seguridad extra']},
+
+  {name:'Dropper',tag:'malware',icon:'💉',
+   def:'Archivo ejecutable cuya función es <strong>instalar malware</strong> en el equipo víctima. Puede contener el malware dentro de sí mismo o descargarlo desde Internet al ejecutarse. El usuario lo ejecuta sin saber que es malicioso.',
+   memo:'El dropper es el "caballo de Troya": parece inofensivo pero lleva algo peor adentro.',
+   keys:['Instala malware','Ejecutable','Descarga remota','Vector de ataque']},
+
+  {name:'Blue Team (Equipo Azul)',tag:'herramienta',icon:'🔵',
+   def:'Equipo de ciberseguridad encargado de <strong>defender, detectar y responder</strong> ante ataques. Corrige las vulnerabilidades que detecta el Red Team, monitoriza la seguridad continuamente y protege los sistemas de la empresa contra amenazas reales.',
+   memo:'Azul = defensa. En fútbol: el portero y la defensa.',
+   keys:['Defensa','Monitoreo','Detección','Respuesta a incidentes']},
+
+  {name:'Red Team (Equipo Rojo)',tag:'herramienta',icon:'🔴',
+   def:'Equipo que <strong>simula ataques controlados</strong> para encontrar vulnerabilidades antes que atacantes reales. No causan daño real: reportan sus hallazgos al Blue Team para que los corrija. Son los "hackers éticos" de la empresa.',
+   memo:'Rojo = ataque simulado. En fútbol: el delantero que busca el agujero en la defensa.',
+   keys:['Ataque simulado','Hacker ético','Pentest','Vulnerabilidades','Hallazgos']},
+];
+
+const GLOS2 = [
+  {name:'Exploit',tag:'ataque',icon:'💣',
+   def:'Secuencia de comandos que <strong>aprovecha una vulnerabilidad</strong> para provocar comportamiento no deseado: acceso ilegítimo, escalada de privilegios de administrador, o denegación de servicio. Sin vulnerabilidad, no hay exploit posible.',
+   memo:'La vulnerabilidad es el agujero en la pared; el exploit es la herramienta para abrirlo.',
+   keys:['Vulnerabilidad','Acceso ilegítimo','Escalada','Zero-Day']},
+
+  {name:'Fuga de Datos',tag:'concepto',icon:'🚰',
+   def:'Pérdida de <strong>confidencialidad</strong> de información privada que termina siendo visible o accesible para personas no autorizadas. Puede ser accidental (un email enviado a quien no es) o intencionada (un empleado que filtra datos).',
+   memo:'Como una tubería rota: el agua (datos) llega a donde no debe.',
+   keys:['Confidencialidad','Filtración','Accidental','Intencionada']},
+
+  {name:'Gusano',tag:'malware',icon:'🐛',
+   def:'Malware con alto grado de <strong>dispersabilidad automática</strong>. A diferencia de los troyanos, los gusanos se copian y propagan solos por la red <strong>sin necesitar que el usuario ejecute nada</strong>. Puede infectar miles de equipos en minutos.',
+   memo:'Gusano = se mueve solo. Troyano = necesita que tú lo abras.',
+   keys:['Propagación automática','Red','Sin acción del usuario','Dispersión rápida']},
+
+  {name:'Hacker',tag:'concepto',icon:'🧑‍💻',
+   def:'Persona con <strong>grandes conocimientos técnicos</strong> que investiga sistemas informáticos para reportar fallos de seguridad y desarrollar técnicas de protección. Su intención es <strong>constructiva y ética</strong>, a diferencia del cracker.',
+   memo:'Hacker = el médico que busca la enfermedad para curarla. Cracker = el que la usa para dañar.',
+   keys:['Ético','Conocimiento','Reporte de fallos','Bug bounty']},
+
+  {name:'Hoax',tag:'ataque',icon:'🎭',
+   def:'Mensaje falso y llamativo diseñado para <strong>engañar masivamente</strong>: difundir mentiras, llevar a sitios maliciosos o recopilar correos electrónicos. Puede llegar por email, SMS, WhatsApp, etc. Se propaga porque la gente lo reenvía creyéndolo real.',
+   memo:'Como un bulo de WhatsApp: "¡Reenvía esto o te bloqueará!". Falso, pero efectivo.',
+   keys:['Engaño','Viral','Bulo','Email','Redes sociales']},
+
+  {name:'Honeypot',tag:'herramienta',icon:'🍯',
+   def:'Sistema señuelo instalado en la red que <strong>atrae a atacantes</strong> y permite detectar el ataque, estudiar sus técnicas y obtener información del atacante. No es un sistema real pero parece serlo. Su evolución moderna se llama <strong>Deception</strong>.',
+   memo:'Como una trampa con miel: el oso (atacante) cae sin darse cuenta de que es una trampa.',
+   keys:['Señuelo','Trampa','Detectar ataques','Deception','Información del atacante']},
+
+  {name:'IDS',tag:'herramienta',icon:'🔍',
+   def:'<strong>Intrusion Detection System</strong>. Detecta accesos no autorizados a redes o equipos y genera alertas. <strong>Solo detecta</strong>, no bloquea. Analiza el tráfico buscando patrones sospechosos y notifica al equipo de seguridad.',
+   memo:'IDS = alarma de casa: suena cuando alguien entra, pero no cierra la puerta.',
+   keys:['Detección','Alertas','Tráfico','No bloquea','Análisis']},
+
+  {name:'Incidente de Seguridad',tag:'concepto',icon:'🚧',
+   def:'Cualquier suceso que afecte la <strong>confidencialidad, integridad o disponibilidad</strong> (CIA) de los activos de información: acceso no autorizado, modificación, destrucción o divulgación de datos. Todo lo que rompe el CIA es un incidente.',
+   memo:'Si algo rompió la C, la I o la A del modelo CIA → es un incidente.',
+   keys:['CIA','Confidencialidad','Integridad','Disponibilidad','Respuesta']},
+
+  {name:'Ingeniería Inversa',tag:'proceso',icon:'🔧',
+   def:'Proceso para <strong>descubrir cómo funciona</strong> un sistema o programa del que no se tiene el código fuente original. En ciberseguridad se usa para analizar malware, encontrar vulnerabilidades ocultas o entender protocolos propietarios.',
+   memo:'Como desmontar un reloj para entender cómo funciona sin tener el manual.',
+   keys:['Análisis de malware','Sin código fuente','Ingeniería','Desensamblar']},
+
+  {name:'Ingeniería Social',tag:'ataque',icon:'🎪',
+   def:'Conjunto de técnicas para <strong>manipular psicológicamente</strong> a personas y que faciliten acceso o datos valiosos. Explota emociones como urgencia, miedo o confianza. Es el vector de ataque más efectivo porque ataca al eslabón más débil: el humano.',
+   memo:'La clave: no ataca computadoras, ataca personas. "Soy del soporte, necesito tu contraseña."',
+   keys:['Manipulación','Factor humano','Phishing','Urgencia','Confianza']},
+
+  {name:'Intrusión',tag:'ataque',icon:'🚪',
+   def:'Acción donde un atacante <strong>se aprovecha de una vulnerabilidad</strong> para acceder sin autorización a un área o dispositivo y realizar actividades ilegítimas: robar datos, instalar malware o causar daños.',
+   memo:'Intrusión = entrar sin llave a un lugar donde no deberías estar.',
+   keys:['Acceso no autorizado','Vulnerabilidad','Ilegítimo']},
+
+  {name:'IoT — Internet of Things',tag:'concepto',icon:'🌐',
+   def:'<strong>Interconexión digital</strong> de objetos cotidianos (relojes, cámaras, electrodomésticos, autos) mediante Internet. Cada dispositivo IoT es un potencial punto de entrada para atacantes si no está bien asegurado.',
+   memo:'Tu refrigerador inteligente conectado a Internet es también un potencial vector de ataque.',
+   keys:['Dispositivos conectados','Cámaras','Smart','Vector de ataque']},
+
+  {name:'IPS',tag:'herramienta',icon:'🛡️',
+   def:'<strong>Intrusion Prevention System</strong>. Detecta Y <strong>bloquea activamente</strong> los ataques en tiempo real. Es como un IDS pero con capacidad de actuar. Puede descartar paquetes maliciosos, bloquear IPs o resetear conexiones automáticamente.',
+   memo:'IPS = portero de discoteca: detecta y además saca al problema a la calle.',
+   keys:['Detección','Prevención','Bloqueo activo','Tiempo real','Firewall extendido']},
+
+  {name:'Keylogger',tag:'malware',icon:'⌨️',
+   def:'Tipo de spyware que <strong>registra en secreto todas las teclas pulsadas</strong> en el teclado y las envía al atacante. Captura contraseñas, mensajes, datos bancarios y cualquier cosa que el usuario escriba, sin que lo note.',
+   memo:'El keylogger ve todo lo que tecleas, como si alguien estuviera mirando sobre tu hombro.',
+   keys:['Teclas','Contraseñas','Spyware','Robo de credenciales','Secreto']},
+
+  {name:'Man-in-the-Middle (MitM)',tag:'ataque',icon:'👤',
+   def:'Ataque donde el atacante <strong>se interpone entre emisor y receptor</strong>, espiando y/o modificando la comunicación sin que ninguno lo sepa. Común en redes WiFi públicas. Puede capturar credenciales, cookies o inyectar contenido malicioso.',
+   memo:'Como un cartero deshonesto que abre tus cartas, las lee, las modifica y las reenvía.',
+   keys:['Interceptación','WiFi público','Cookies','Modificación','Espionaje']},
+
+  {name:'Metadatos',tag:'concepto',icon:'🏷️',
+   def:'Datos que <strong>describen a otros datos</strong>: autor, fecha de creación, ubicación GPS, historial de ediciones. Una foto puede revelar dónde y cuándo fue tomada. Un documento Word puede revelar quién lo escribió y desde qué equipo.',
+   memo:'La foto de tu casa puede tener GPS incrustado. Los metadatos dicen más de lo que crees.',
+   keys:['Datos sobre datos','GPS','Privacidad','Autor','Historial']},
+
+  {name:'No Repudio',tag:'concepto',icon:'✍️',
+   def:'Capacidad de <strong>probar que el emisor envió</strong> la información y no puede negarlo después. Se implementa con <strong>firma digital</strong>. Garantiza que "yo firmé esto" y esa firma es verificable y única.',
+   memo:'Como una firma notariada: no puedes decir después que no la firmaste.',
+   keys:['Firma digital','Probar autoría','Verificable','No negar']},
+
+  {name:'Ofuscación',tag:'concepto',icon:'🌫️',
+   def:'Técnica deliberada para <strong>ocultar o hacer confuso</strong> el código de un programa o un mensaje, sin destruirlo. El código sigue funcionando igual pero es difícil de leer y analizar. Dificulta la ingeniería inversa y el análisis de malware.',
+   memo:'Como hablar en código cifrado: el mensaje está ahí, pero nadie más lo entiende.',
+   keys:['Código oculto','Dificultar análisis','Ingeniería inversa','Malware']},
+
+  {name:'PCI DSS',tag:'proceso',icon:'💳',
+   def:'<strong>Payment Card Industry Data Security Standard</strong>. Estándar de seguridad obligatorio para toda organización que <strong>procese, almacene o transmita datos de tarjetas</strong> de crédito o débito. Su incumplimiento puede resultar en multas y pérdida del derecho a aceptar tarjetas.',
+   memo:'Si tocas datos de tarjetas de pago, PCI DSS es obligatorio. Sin excepciones.',
+   keys:['Tarjetas de pago','Visa','Mastercard','Cumplimiento','Multas']},
+
+  {name:'Pentest — Prueba de Penetración',tag:'proceso',icon:'🎯',
+   def:'Ataque simulado y autorizado a un sistema para <strong>encontrar vulnerabilidades reales</strong> antes que un atacante malicioso. Se realiza desde la perspectiva del atacante. Resulta en un informe con todos los problemas encontrados y propuestas de mitigación.',
+   memo:'El pentest es como contratar a un ladrón profesional para revisar qué tan segura es tu casa.',
+   keys:['Ataque simulado','Autorizado','Informe','Vulnerabilidades reales','Ethical hacking']},
+
+  {name:'Plan de Contingencia',tag:'proceso',icon:'🗺️',
+   def:'Estrategia planificada con recursos de respaldo, organización de emergencia y procedimientos de actuación para <strong>restaurar sistemas críticos</strong> ante una interrupción. Es el "plan B" cuando algo falla gravemente.',
+   memo:'El plan de contingencia es el ensayo del incendio: todos saben qué hacer cuando pase.',
+   keys:['Plan B','Restauración','Emergencia','Sistemas críticos','BCP']},
+
+  {name:'BCP — Business Continuity Plan',tag:'proceso',icon:'♻️',
+   def:'Conjunto de planes (actuación, emergencia, financiero, comunicación, contingencia) para <strong>mantener el negocio operando</strong> aunque ocurra un desastre. Más amplio que el plan de contingencia: cubre TODA la continuidad del negocio.',
+   memo:'BCP = el plan maestro para que la empresa siga viva incluso en el peor escenario.',
+   keys:['Continuidad','Negocio','Desastre','Plan maestro','Recuperación']},
+
+  {name:'Política de Seguridad',tag:'proceso',icon:'📜',
+   def:'Documento formal que establece las <strong>decisiones y reglas de seguridad</strong> de la organización: qué está permitido, qué no, cómo proteger los activos y quién es responsable de qué. Es el marco legal interno de la ciberseguridad.',
+   memo:'La política de seguridad es la constitución de la empresa en materia digital.',
+   keys:['Reglas','Documento formal','Responsabilidades','Marco legal interno']},
+
+  {name:'Backdoor — Puerta Trasera',tag:'malware',icon:'🚪',
+   def:'Punto de acceso oculto en un sistema, <strong>intencional o accidental</strong>, que permite acceso no autorizado. Puede ser un error de programación o una puerta creada deliberadamente. Una vez instalada, el atacante puede controlar el equipo remotamente.',
+   memo:'La puerta trasera es la entrada secreta de la película de espías: nadie la ve pero funciona.',
+   keys:['Acceso oculto','Remoto','Backdoor','Control total','Persistencia']},
+
+  {name:'Ransomware',tag:'malware',icon:'💰',
+   def:'Malware que <strong>cifra todos los datos</strong> del equipo víctima y exige un pago (ransom = rescate, normalmente en criptomonedas) para devolver el acceso. Es uno de los ataques más costosos: empresas han pagado millones de dólares.',
+   memo:'Ransomware = secuestrador digital. "Dame dinero o nunca más verás tus archivos."',
+   keys:['Cifrado','Rescate','Bitcoin','Archivos bloqueados','Muy costoso']},
+
+  {name:'RAT — Remote Administration Trojan',tag:'malware',icon:'🖱️',
+   def:'Troyano de administración remota. Da al atacante <strong>control total del equipo infectado</strong> desde cualquier lugar: ver la pantalla, acceder archivos, activar la cámara, ejecutar programas. Se instala sin que el usuario lo sepa.',
+   memo:'Un RAT en tu PC es como que alguien tuviera el control remoto de tu computadora.',
+   keys:['Control remoto','Cámara','Archivos','Backdoor','Troyano']},
+
+  {name:'Rootkit',tag:'malware',icon:'🦠',
+   def:'Malware que proporciona <strong>acceso de administrador continuo</strong> y oculta su presencia modificando el sistema operativo. Es el más difícil de detectar porque las herramientas de seguridad no lo ven: el propio sistema les miente.',
+   memo:'El rootkit es el maestro del disfraz: te infecta y borra sus huellas del registro.',
+   keys:['Oculto','Administrador','Modifica OS','Difícil de detectar','Persistente']},
+
+  {name:'Scam',tag:'ataque',icon:'💸',
+   def:'<strong>Estafa por medios digitales</strong>: correos falsos de príncipes nigerianos, tiendas online fraudulentas, falsos premios. Usa ingeniería social para convencer a la víctima de que la oportunidad es real y de que entregue dinero o datos.',
+   memo:'"¡Ganaste un iPhone! Solo paga el envío." → Scam clásico.',
+   keys:['Estafa','Dinero','Engaño','Ingeniería social','Fraude']},
+
+  {name:'Session Hijacking',tag:'ataque',icon:'🍪',
+   def:'<strong>Secuestro de sesión</strong>: el atacante roba la cookie de sesión del usuario para hacerse pasar por él sin necesitar contraseña. Muy efectivo en conexiones <strong>HTTP no cifradas</strong>. Usa técnicas MitM o XSS para robar las cookies.',
+   memo:'Tu cookie de sesión es como el brazalete de un festival: si alguien te lo roba, entra por ti.',
+   keys:['Cookie','Sesión','HTTP','No cifrado','MitM','XSS']},
+
+  {name:'SGSI',tag:'proceso',icon:'🏛️',
+   def:'<strong>Sistema de Gestión de la Seguridad de la Información</strong>. Conjunto de políticas y procesos basados en la norma <strong>ISO/IEC 27001</strong> para gestionar la seguridad de la información de manera sistemática y continua en una organización.',
+   memo:'El SGSI es el sistema de gestión de calidad pero para la seguridad. ISO 27001 es su norma.',
+   keys:['ISO 27001','Gestión','Sistemático','Continuo','Norma']},
+
+  {name:'SOC — Security Operations Center',tag:'herramienta',icon:'🖥️',
+   def:'Centro de operaciones de seguridad: equipo permanente con herramientas especializadas para <strong>monitorear, detectar, investigar y responder</strong> a amenazas cibernéticas en tiempo real. Puede ser interno o externo (subcontratado).',
+   memo:'El SOC es el centro de control de misión de la ciberseguridad: activo 24/7.',
+   keys:['Monitoreo 24/7','Detección','Respuesta','Tiempo real','Centro de control']},
+
+  {name:'Spear Phishing',tag:'ataque',icon:'🎣',
+   def:'Phishing <strong>dirigido y personalizado</strong> contra un objetivo específico. El atacante investiga previamente a la víctima (LinkedIn, redes sociales) para crear un mensaje creíble. Mucho más efectivo que el phishing genérico.',
+   memo:'Phishing normal = red de pesca masiva. Spear Phishing = arpón dirigido a un pez específico.',
+   keys:['Dirigido','Personalizado','Investigación previa','LinkedIn','Muy efectivo']},
+
+  {name:'Spyware',tag:'malware',icon:'👁️',
+   def:'Malware que <strong>espía silenciosamente</strong> al usuario: recopila información del equipo (contraseñas, hábitos, datos bancarios) y la envía a una entidad remota sin que el propietario lo sepa ni lo autorice.',
+   memo:'Spyware = cámara escondida en tu habitación digital.',
+   keys:['Espionaje','Silencioso','Datos personales','Sin consentimiento']},
+
+  {name:'Suplantación de Identidad',tag:'ataque',icon:'🎭',
+   def:'El atacante <strong>se hace pasar por otra persona</strong> para cometer fraude, acceder a sistemas o realizar acoso (cyberbullying). En redes sociales: crear perfiles falsos con la identidad de alguien real.',
+   memo:'Crear un perfil de Instagram con las fotos de otro → suplantación de identidad.',
+   keys:['Fraude','Perfil falso','Cyberbullying','Identidad robada']},
+
+  {name:'Vulnerabilidad',tag:'concepto',icon:'🔓',
+   def:'<strong>Debilidad o fallo</strong> en un sistema que puede ser aprovechado por un atacante (normalmente mediante un exploit). Cuando se descubre, el fabricante publica un <strong>parche</strong> para corregirla. Mientras no hay parche, es una Zero-Day.',
+   memo:'Vulnerabilidad = la grieta en la pared. Exploit = la palanca para abrirla más.',
+   keys:['Fallo','Debilidad','Parche','Exploit','Zero-Day']},
+
+  {name:'XSS — Cross-Site Scripting',tag:'ataque',icon:'💻',
+   def:'Vulnerabilidad que permite <strong>inyectar código malicioso</strong> en páginas web dinámicas (formularios, buscadores). El script se ejecuta en el navegador de otros usuarios, permitiendo robar cookies de sesión, redirigir páginas o instalar malware.',
+   memo:'XSS = inyectar un virus en el comentario de un foro que infecta a quien lo lee.',
+   keys:['Inyección de código','Script','Formularios','Cookies','OWASP Top 10']},
+
+  {name:'Inyección SQL',tag:'ataque',icon:'🗄️',
+   def:'Ataque que <strong>inyecta comandos SQL maliciosos</strong> en formularios web para manipular la base de datos: extraer todos los usuarios y contraseñas, borrar tablas o saltarse la autenticación escribiendo `\' OR 1=1 --`.',
+   memo:'Escribir `\' OR 1=1 --` en el login de una web mal programada puede darte acceso de admin.',
+   keys:['SQL','Base de datos','Inyección','Formulario','OWASP Top 10']},
+
+  {name:'Zero-Day',tag:'ataque',icon:'0️⃣',
+   def:'Vulnerabilidad <strong>desconocida para el fabricante</strong> y para los defensores, conocida solo por el atacante. No existe parche disponible. El nombre viene de que el fabricante tiene <strong>cero días</strong> para reaccionar cuando se descubre.',
+   memo:'Zero-Day = el arma secreta. Nadie sabe que existe hasta que ya te dispararon.',
+   keys:['Sin parche','Desconocida','Muy valiosa','APT','Mercado negro']},
+
+  {name:'Riesgo',tag:'concepto',icon:'⚖️',
+   def:'<strong>Probabilidad de que una amenaza se materialice</strong> causando un daño real: pérdida de datos, interrupción del negocio o daño económico. Se calcula como <strong>Probabilidad × Impacto</strong>. Nunca es cero; se gestiona, no se elimina.',
+   memo:'Riesgo = Probabilidad × Impacto. El objetivo no es cero riesgos, sino riesgos aceptables.',
+   keys:['P × I','Probabilidad','Impacto','Gestión','Nunca cero']},
+];
+
+const Q1=[
+  {q:'¿Qué principio del modelo CIA garantiza que solo usuarios autorizados acceden a la información?',opts:['Disponibilidad','Integridad','Confidencialidad','Autenticidad'],ans:2,exp:'Confidencialidad: solo los usuarios autorizados pueden acceder a la información. Pilar "C" del modelo CIA.'},
+  {q:'La Regla 3-2-1 establece: 3 copias, 2 tipos de medios y…',opts:['2 respaldos fuera del sitio','1 respaldo fuera del sitio','3 sitios distintos','1 solo tipo de medio'],ans:1,exp:'Un respaldo fuera del sitio (offsite). Protege ante desastres físicos en la ubicación principal.'},
+  {q:'Un APT se caracteriza principalmente por…',opts:['Ataques rápidos y visibles','Permanecer activo y oculto durante mucho tiempo','Solo afectar a usuarios domésticos','Ser un tipo de spam masivo'],ans:1,exp:'Los APT son ataques sigilosos que permanecen activos largo tiempo, patrocinados por estados o mafias.'},
+  {q:'¿Cuál es la función del BIA?',opts:['Hackear sistemas ajenos','Mostrar el costo de interrupción de procesos críticos y definir objetivos de recuperación','Analizar vulnerabilidades físicas','Gestionar contraseñas'],ans:1,exp:'BIA asigna criticidad a los procesos de negocio y define tiempos y objetivos de recuperación.'},
+  {q:'¿Qué es un DLP?',opts:['Malware para robar datos','Herramienta que previene fugas internas usando IA para monitorizar y bloquear','Protocolo de cifrado simétrico','Sistema de respaldo automático'],ans:1,exp:'DLP (Data Loss Prevention) previene fugas originadas dentro de la organización usando IA activa.'},
+  {q:'¿Cuál es la diferencia clave entre DoS y DDoS?',opts:['No hay diferencia','El DDoS usa IA','DDoS lanza peticiones desde múltiples orígenes, siendo más efectivo y difícil de detener','DoS solo afecta servidores web'],ans:2,exp:'DDoS = Distributed DoS. Múltiples fuentes simultáneas lo hacen más efectivo y difícil de rastrear.'},
+  {q:'¿Qué es el servidor C&C en una Botnet?',opts:['Un servidor antivirus centralizado','El servidor de Command & Control para dar órdenes a los bots','Un servidor de respaldo automático','El servidor principal de la empresa atacada'],ans:1,exp:'C&C (Command & Control): el servidor desde el que el atacante controla todos los bots.'},
+  {q:'El 2FA añade un segundo factor como…',opts:['Usar dos contraseñas diferentes','Código SMS, huella o sistema OTP además de la contraseña','Cifrar la contraseña dos veces','Tener dos cuentas de usuario'],ans:1,exp:'El segundo factor puede ser algo que tienes (SMS), eres (biometría) o generas (OTP).'},
+  {q:'¿Cuál es la misión principal del CERT?',opts:['Vender software de seguridad','Desarrollar medidas preventivas y reactivas ante incidentes y publicar alertas','Auditar solo redes privadas','Diseñar hardware de seguridad'],ans:1,exp:'El CERT responde a incidencias, publica alertas y ayuda a mejorar la seguridad de sistemas.'},
+  {q:'¿Para qué sirve el CVE?',opts:['Calcular el costo de un ataque','Identificar y documentar vulnerabilidades conocidas con sus características y soluciones','Gestionar contraseñas','Auditar código fuente'],ans:1,exp:'CVE es un listado estándar de vulnerabilidades conocidas con descripción y soluciones.'},
+  {q:'¿Cuál es la diferencia entre criptografía simétrica y asimétrica?',opts:['La simétrica es más moderna','La asimétrica usa par de claves pública/privada; la simétrica usa una sola clave compartida','La asimétrica solo cifra textos cortos','No hay diferencia práctica'],ans:1,exp:'Asimétrica = par de claves. Simétrica = una sola clave compartida.'},
+  {q:'¿Cuál es la función de un Dropper?',opts:['Eliminar archivos infectados','Instalar malware en el equipo donde se ejecuta','Analizar tráfico de red','Hacer respaldos automáticos'],ans:1,exp:'El Dropper instala malware en el equipo víctima, contenido en sí mismo o descargado desde Internet.'},
+  {q:'¿Cuál es el papel del Red Team?',opts:['Monitorizar y reforzar la seguridad continuamente','Gestionar los respaldos','Simular ataques controlados para detectar vulnerabilidades antes que atacantes reales','Responder incidentes en tiempo real'],ans:2,exp:'El Red Team ataca de forma controlada; el Blue Team defiende. Sus hallazgos mejoran la seguridad.'},
+  {q:'¿Qué comprende una brecha de seguridad?',opts:['Solo robo de contraseñas de admin','Cualquier violación que cause destrucción, pérdida, alteración o acceso no autorizado a datos','Solo ataques externos','Fallos de hardware'],ans:1,exp:'Brecha = cualquier violación que comprometa la confidencialidad, integridad o disponibilidad de datos.'},
+  {q:'¿Qué propone un análisis de vulnerabilidades al finalizar?',opts:['Contratar más personal','Vías de mitigación para subsanar deficiencias y evitar ataques','Comprar nuevo hardware','Eliminar sistemas vulnerables'],ans:1,exp:'El análisis propone mitigaciones concretas para corregir las deficiencias antes de que sean explotadas.'},
+];
+
+const Q2=[
+  {q:'¿Qué es un Exploit?',opts:['Un tipo de antivirus','Secuencia de comandos que aprovecha un fallo para provocar comportamiento no deseado','Un protocolo de cifrado','Un documento de política'],ans:1,exp:'El exploit aprovecha vulnerabilidades para obtener acceso ilegítimo, escalar privilegios o lanzar DoS.'},
+  {q:'¿Cómo se diferencia un Gusano de un Troyano?',opts:['No hay diferencia','El gusano se propaga automáticamente sin acción humana; el troyano requiere que el usuario ejecute algo','El gusano cifra los datos','Los troyanos también se propagan solos'],ans:1,exp:'Gusano = se replica solo. Troyano = necesita que el usuario lo ejecute voluntariamente.'},
+  {q:'¿Para qué sirve un Honeypot?',opts:['Para almacenar contraseñas seguras','Para detectar ataques y obtener información del atacante, actuando como señuelo','Para cifrar comunicaciones','Para respaldos automáticos'],ans:1,exp:'El Honeypot es un señuelo que permite detectar ataques y estudiar las técnicas del atacante.'},
+  {q:'¿Cuál es la diferencia entre IDS e IPS?',opts:['Son idénticos','IDS solo detecta; IPS detecta Y previene activamente','IPS es solo para WiFi','IDS es más moderno'],ans:1,exp:'IDS = detección únicamente. IPS = detección + prevención activa en tiempo real.'},
+  {q:'La Ingeniería Social consiste en…',opts:['Programar exploits','Manipular psicológicamente a personas para que entreguen datos o accesos','Analizar código fuente','Configurar firewalls'],ans:1,exp:'La ingeniería social explota el factor humano: manipula personas, no sistemas técnicos.'},
+  {q:'El Session Hijacking es más efectivo cuando…',opts:['La sesión usa HTTPS cifrado','La sesión no está cifrada (HTTP), exponiendo las cookies','Se usa WiFi WPA3','Se accede por VPN'],ans:1,exp:'Las sesiones HTTP no cifradas exponen las cookies en texto claro, que el atacante puede robar y reutilizar.'},
+  {q:'¿Qué hace un Keylogger?',opts:['Gestiona contraseñas seguras','Registra todas las teclas pulsadas y las envía al atacante','Analiza tráfico de red','Actúa como firewall'],ans:1,exp:'El keylogger captura en tiempo real todo lo que el usuario escribe, incluyendo contraseñas.'},
+  {q:'El Ransomware…',opts:['Roba datos silenciosamente','Cifra datos del equipo y exige pago para devolver el acceso','Se propaga automáticamente','Espía comunicaciones'],ans:1,exp:'Ransomware cifra los datos de la víctima y exige un rescate para proporcionar la clave de descifrado.'},
+  {q:'¿A qué páginas afecta el XSS?',opts:['Solo páginas estáticas','Páginas dinámicas que no validan correctamente los datos de entrada','Solo redes WiFi','Solo apps bancarias'],ans:1,exp:'XSS afecta páginas dinámicas con formularios donde se puede inyectar código malicioso.'},
+  {q:'¿Por qué una vulnerabilidad Zero-Day es especialmente peligrosa?',opts:['Es muy lenta','Solo el atacante la conoce y no existe parche disponible','Requiere acceso físico','Solo afecta Windows'],ans:1,exp:'Zero-Day: el fabricante no sabe que existe, no hay parche. Son las más valiosas para los atacantes.'},
+  {q:'¿Qué garantiza el No Repudio?',opts:['Política de contraseñas','Que el emisor no pueda negar haber enviado la información, mediante firma digital','Cifrado simétrico','Protocolo de red'],ans:1,exp:'El no repudio, implementado con firma digital, garantiza que el emisor no puede negar su autoría.'},
+  {q:'¿En qué se diferencia el Spear Phishing del phishing normal?',opts:['Es menos efectivo','Va dirigido a un objetivo específico con investigación previa para personalizar el ataque','No usa correo','Solo afecta grandes empresas'],ans:1,exp:'Spear Phishing = phishing dirigido y personalizado tras investigar previamente a la víctima.'},
+  {q:'El PCI DSS aplica a organizaciones que…',opts:['Tengan más de 100 empleados','Procesen, almacenen o transmitan datos de tarjetas de pago','Operen solo en EE.UU.','Desarrollen software de seguridad'],ans:1,exp:'PCI DSS aplica a CUALQUIER organización que maneje datos de tarjetas, sin importar tamaño ni país.'},
+  {q:'¿Qué caracteriza especialmente al Rootkit?',opts:['Se propaga por la red','Mantiene acceso de admin mientras oculta su presencia a los administradores','Cifra todos los archivos','Envía spam'],ans:1,exp:'El rootkit se oculta modificando el SO para que las herramientas de seguridad no lo detecten.'},
+  {q:'El SGSI sigue la norma…',opts:['PCI DSS','ISO/IEC 27001','NIST SP 800-53','CCPA'],ans:1,exp:'El SGSI se basa en ISO/IEC 27001, estándar internacional de gestión de seguridad de la información.'},
+];
+
+const QRISK=[
+  {q:'¿Cuál es el primer paso de un análisis de riesgo?',opts:['Identificar amenazas','Evaluar activos','Definir el alcance','Calcular probabilidad'],ans:2,exp:'Definir el alcance delimita qué sistemas y áreas entran. Sin alcance claro, el proceso se vuelve inmanejable.'},
+  {q:'En Riesgo = P × I, ¿qué representan P e I?',opts:['Protección e Impacto','Probabilidad e Impacto','Precio e Inversión','Proceso e Información'],ans:1,exp:'P = Probabilidad de que ocurra. I = Impacto o daño que causaría. El resultado determina el nivel de riesgo.'},
+  {q:'En APPLETWO, ¿qué dos riesgos alcanzaron nivel crítico (20)?',opts:['Phishing y DDoS','Ransomware en producción y robo de datos de clientes','Acceso a red y ERP','DDoS y acceso a ERP'],ans:1,exp:'Ransomware (4×5=20) y robo de datos de clientes (4×5=20): ambos con impacto máximo de 5.'},
+  {q:'¿Cuál era la vulnerabilidad principal del ERP en los casos?',opts:['Sin firewall','Contraseñas débiles y sin 2FA','Sin antivirus','Sin respaldos'],ans:1,exp:'El ERP tenía contraseñas débiles y sin 2FA, facilitando el acceso no autorizado.'},
+  {q:'¿Qué hace único al activo SCADA/PLC?',opts:['Es el más económico','Controla maquinaria y procesos físicos de producción real','Solo datos administrativos','Es aislado de Internet'],ans:1,exp:'Un ataque a SCADA/PLC puede paralizar la producción FÍSICA real, no solo sistemas digitales.'},
+  {q:'Mitigación más apropiada contra phishing a empleados:',opts:['Implementar WAF','Capacitación en ciberseguridad y simulaciones periódicas de phishing','Cifrar la BD','Segmentar con VLANs'],ans:1,exp:'El phishing ataca el factor humano; la capacitación y simulaciones son la contramedida más efectiva.'},
+  {q:'¿Qué incluye un plan de monitoreo y revisión periódica?',opts:['Solo cambiar contraseñas anuales','Auditorías, pentests, monitoreo de tráfico y actualización de software/hardware','Solo instalar antivirus nuevo','Cambiar servidores cada 6 meses'],ans:1,exp:'Monitoreo continuo = auditorías + pentests + monitoreo de tráfico + actualización constante de infraestructura.'},
+  {q:'¿Cuáles son las 4 opciones de tratamiento del riesgo?',opts:['Detectar, analizar, reportar, archivar','Mitigar, Aceptar, Transferir, Eliminar','Ignorar, documentar, escalar, resolver','Prevenir, detectar, responder, recuperar'],ans:1,exp:'Las 4 opciones: Mitigar (controles), Aceptar (si es bajo), Transferir (seguros) o Eliminar (cesar actividad).'},
+  {q:'¿Por qué APPLETWO debe cumplir PCI-DSS?',opts:['Tiene más de 50 empleados','Procesa transacciones con tarjetas de pago en tiendas y plataforma online','Solo porque está en California','Vende productos tecnológicos'],ans:1,exp:'PCI-DSS aplica a toda organización que procese, almacene o transmita datos de tarjetas, sin excepciones.'},
+  {q:'¿Cuál es el objetivo final de un análisis de riesgo?',opts:['Eliminar todos los riesgos','Reducir los riesgos a un nivel aceptable mediante controles adecuados','Encontrar al culpable interno','Demostrar que el sistema es 100% seguro'],ans:1,exp:'Seguridad perfecta = imposible. El objetivo es reducir a nivel ACEPTABLE con controles costo-efectivos.'},
+];
+
+// ════════════════════════════════
+//  ESTADO GLOBAL
+// ════════════════════════════════
+let xp=0,totalCorrect=0,totalQuizzes=0;
+const qState={};
+const gState={
+  g1:{ data:GLOS1, filtered:GLOS1, cur:0, tag:'all' },
+  g2:{ data:GLOS2, filtered:GLOS2, cur:0, tag:'all' }
+};
+
+// ════════════════════════════════
+//  NAVEGACIÓN
+// ════════════════════════════════
+function nav(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el) el.classList.add('active');
+  else document.querySelectorAll('.nav-item').forEach(n=>{ if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+id+"'")) n.classList.add('active'); });
+  document.getElementById('sb').classList.remove('open');
+  // Lazy init
+  if(id==='glos1'&&!document.getElementById('glist1').children.length) buildGlos('g1');
+  if(id==='glos2'&&!document.getElementById('glist2').children.length) buildGlos('g2');
+  if(id==='quiz1'&&!qState['q1']) initQuiz('q1',Q1,'q1-area');
+  if(id==='quiz2'&&!qState['q2']) initQuiz('q2',Q2,'q2-area');
+  if(id==='risk1'&&!document.getElementById('step-det-wrap').children.length) initRisk();
+  if(id==='quizrisk'&&!qState['qr']) initQuiz('qr',QRISK,'qr-area');
+  window.scrollTo(0,0);
+}
+function toggleSB(){ document.getElementById('sb').classList.toggle('open'); }
+
+// ════════════════════════════════
+//  GLOSARIO — MODO DIAPOSITIVA
+// ════════════════════════════════
+
+function buildGlos(key){
+  const s=gState[key];
+  const listEl=document.getElementById('glist'+key.slice(-1));
+  listEl.innerHTML='';
+  if(!s.filtered.length){
+    listEl.innerHTML='<p style="padding:.75rem 1rem;font-size:.82rem;color:var(--muted)">Sin resultados.</p>';
+    return;
+  }
+  s.filtered.forEach((t,i)=>{
+    const d=document.createElement('div');
+    d.className='glos-item'+(i===s.cur?' active':'');
+    d.innerHTML=`<span class="gi-ico">${t.icon}</span><span>${t.name}</span><span class="gi-num">${i+1}</span>`;
+    d.onclick=()=>goToTerm(key,i);
+    listEl.appendChild(d);
+  });
+  renderSlide(key);
+}
+
+function renderSlide(key){
+  const s=gState[key];
+  const n=key.slice(-1);
+  const total=s.filtered.length;
+  if(!total){ document.getElementById('gslide'+n).innerHTML='<p style="color:var(--muted);padding:1rem">Sin términos.</p>'; return; }
+  const idx=Math.min(s.cur,total-1);
+  s.cur=idx;
+  const t=s.filtered[idx];
+  const tag=t.tag||'concepto';
+
+  // Progress bar color by tag
+  const pbColors={
+    ataque:'linear-gradient(90deg,#dc2626,#f97316)',
+    herramienta:'linear-gradient(90deg,#0066ff,#06b6d4)',
+    concepto:'linear-gradient(90deg,#7c3aed,#6366f1)',
+    proceso:'linear-gradient(90deg,#d97706,#eab308)',
+    malware:'linear-gradient(90deg,#9333ea,#dc2626)',
+  };
+  const pbGrad=pbColors[tag]||pbColors.concepto;
+
+  // Progress bar + tag badge
+  const pbar=document.getElementById('g'+n+'-pbar');
+  pbar.style.width=`${((idx+1)/total)*100}%`;
+  pbar.style.background=pbGrad;
+  document.getElementById('g'+n+'-plab').textContent=`${idx+1} / ${total}`;
+  const ptag=document.getElementById('g'+n+'-ptag');
+  ptag.textContent=tag;
+
+  // Tag label colors
+  const tagColors={
+    ataque:{bg:'#fee2e2',col:'#991b1b'},herramienta:{bg:'#dbeafe',col:'#1e40af'},
+    concepto:{bg:'#ede9fe',col:'#5b21b6'},proceso:{bg:'#fef3c7',col:'#92400e'},
+    malware:{bg:'#f3e8ff',col:'#6b21a8'}
+  };
+  const tc=tagColors[tag]||tagColors.concepto;
+  ptag.style.background=tc.bg; ptag.style.color=tc.col;
+
+  const keysHTML=(t.keys||[]).map(k=>`<span class="gs-key">${k}</span>`).join('');
+
+  // Navigation hint
+  const navHint=`<div class="gs-kbd-hint">
+    <span class="gs-kbd">←</span><span class="gs-kbd">→</span>
+    <span style="margin-left:.2rem">para navegar</span>
+  </div>`;
+
+  document.getElementById('gslide'+n).innerHTML=`
+    <div class="glos-slide gs-bg-${tag}">
+
+      <!-- ZONA SUPERIOR: fondo de color con icono + nombre -->
+      <div class="gs-hero">
+        <div class="gs-hero-text">
+          <span class="gs-tag t-${tag}">${tag}</span>
+          <div class="gs-name">${t.name}</div>
+        </div>
+        <div class="gs-big-icon">${t.icon}</div>
+      </div>
+
+      <!-- ZONA INFERIOR: blanca, con toda la info -->
+      <div class="gs-body">
+        <div class="gs-def">${t.def}</div>
+
+        ${t.keys&&t.keys.length?`<div class="gs-keys">${keysHTML}</div>`:''}
+
+        ${t.memo?`
+        <div class="gs-memo">
+          <span class="gs-memo-ico">💡</span>
+          <div class="gs-memo-text"><strong>Para recordarlo:</strong> ${t.memo}</div>
+        </div>`:''}
+
+        <div class="gs-nav">
+          <div style="display:flex;align-items:center;gap:1rem">
+            <span class="gs-nav-info">${idx+1} de ${total}</span>
+            ${navHint}
+          </div>
+          <div class="gs-nav-btns">
+            <button class="btn sec" onclick="goToTerm('${key}',${idx-1})" ${idx===0?'disabled':''}>← Anterior</button>
+            <button class="btn" onclick="goToTerm('${key}',${idx+1})" ${idx===total-1?'disabled':''}>
+              ${idx===total-1?'¡Completado! ✓':'Siguiente →'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>`;
+
+  // Update list highlight + scroll into view
+  const items=document.getElementById('glist'+n).querySelectorAll('.glos-item');
+  items.forEach((el,i)=>{ el.classList.toggle('active',i===idx); });
+  if(items[idx]) items[idx].scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+
+function goToTerm(key,idx){
+  const s=gState[key];
+  const total=s.filtered.length;
+  if(idx<0||idx>=total) return;
+  s.cur=idx;
+  renderSlide(key);
+}
+
+function gSearch(key){
+  const n=key.slice(-1);
+  const q=document.getElementById('gsearch'+n).value.toLowerCase();
+  const s=gState[key];
+  const src=s.tag==='all'?s.data:s.data.filter(t=>t.tag===s.tag);
+  s.filtered=src.filter(t=>t.name.toLowerCase().includes(q)||t.def.toLowerCase().includes(q));
+  s.cur=0;
+  buildGlos(key);
+}
+
+function gTag(key,tag,el){
+  const n=key.slice(-1);
+  gState[key].tag=tag;
+  document.getElementById('gpills'+n).querySelectorAll('.gpill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  const q=document.getElementById('gsearch'+n).value.toLowerCase();
+  const src=tag==='all'?gState[key].data:gState[key].data.filter(t=>t.tag===tag);
+  gState[key].filtered=q?src.filter(t=>t.name.toLowerCase().includes(q)||t.def.toLowerCase().includes(q)):src;
+  gState[key].cur=0;
+  buildGlos(key);
+}
+
+// Keyboard navigation
+document.addEventListener('keydown',e=>{
+  const activeGlos=['glos1','glos2'].find(id=>document.getElementById('page-'+id).classList.contains('active'));
+  if(activeGlos){
+    const key=activeGlos==='glos1'?'g1':'g2';
+    if(e.key==='ArrowRight'||e.key==='ArrowDown') { e.preventDefault(); goToTerm(key,gState[key].cur+1); }
+    if(e.key==='ArrowLeft'||e.key==='ArrowUp') { e.preventDefault(); goToTerm(key,gState[key].cur-1); }
+  }
+});
+
+// ════════════════════════════════
+//  QUIZ
+// ════════════════════════════════
+function initQuiz(key,data,areaId){
+  qState[key]={data:[...data].sort(()=>Math.random()-.5),cur:0,score:0,ans:false};
+  renderQ(key,areaId);
+}
+function renderQ(key,areaId){
+  const s=qState[key]; const q=s.data[s.cur]; const tot=s.data.length;
+  const dr=key==='q1'?'Q1':key==='q2'?'Q2':'QRISK';
+  document.getElementById(areaId).innerHTML=`
+    <div class="prog-hd"><span>Pregunta ${s.cur+1} de ${tot}</span><span class="slive">✓ ${s.score} correctas</span></div>
+    <div class="prog-tr"><div class="prog-fi" style="width:${(s.cur/tot)*100}%"></div></div>
+    <div class="qcard">
+      <div class="qnum">PREGUNTA ${String(s.cur+1).padStart(2,'0')}</div>
+      <div class="qtxt">${q.q}</div>
+      <div class="opts" id="${key}-opts"></div>
+      <div class="fb" id="${key}-fb"></div>
+      <div class="btn-row">
+        <button class="btn hidden" id="${key}-next" onclick="nextQ('${key}','${areaId}')">Siguiente →</button>
+        <button class="btn sec" onclick="initQuiz('${key}','${dr}','${areaId}')">↺ Reiniciar</button>
+      </div>
+    </div>`;
+  ['A','B','C','D'].forEach((l,i)=>{
+    const b=document.createElement('button'); b.className='opt';
+    b.innerHTML=`<span class="ltr">${l}</span><span>${q.opts[i]}</span>`;
+    b.onclick=()=>selOpt(key,areaId,i);
+    document.getElementById(key+'-opts').appendChild(b);
+  });
+}
+function selOpt(key,areaId,idx){
+  const s=qState[key]; if(s.ans) return; s.ans=true;
+  const q=s.data[s.cur];
+  document.querySelectorAll('#'+key+'-opts .opt').forEach((el,i)=>{
+    el.classList.add('locked');
+    if(i===q.ans) el.classList.add('correct');
+    else if(i===idx) el.classList.add('wrong');
+  });
+  const fb=document.getElementById(key+'-fb');
+  if(idx===q.ans){ s.score++; fb.className='fb ok show'; fb.textContent='✓ ¡Correcto! '+q.exp; addXP(10); totalCorrect++; }
+  else { fb.className='fb fail show'; fb.textContent='✗ Incorrecto. '+q.exp; }
+  document.getElementById(key+'-next').classList.remove('hidden');
+  document.getElementById('stc').textContent=totalCorrect;
+}
+function nextQ(key,areaId){
+  const s=qState[key]; s.cur++; s.ans=false;
+  s.cur>=s.data.length?showScore(key,areaId):renderQ(key,areaId);
+}
+function showScore(key,areaId){
+  const s=qState[key]; const tot=s.data.length; const pct=s.score/tot;
+  totalQuizzes++; document.getElementById('stq').textContent=totalQuizzes; addXP(50);
+  const dr=key==='q1'?'Q1':key==='q2'?'Q2':'QRISK';
+  const [ttl,msg]=pct===1?['🔐 ¡Perfecto!','Dominas todos los conceptos. Estás listo para el examen.']:
+    pct>=.8?['💪 ¡Excelente!','Muy buen desempeño. Repasa los temas que fallaste.']:
+    pct>=.6?['⚠️ Aceptable','Hay conceptos que necesitan más atención. Revisa el glosario.']:
+    ['📚 Necesitas repasar','Revisa el glosario antes de volver a intentarlo.'];
+  document.getElementById(areaId).innerHTML=`
+    <div class="score-wrap"><div class="qcard" style="padding:2.5rem 2rem">
+      <div class="score-ring"><div class="score-big">${s.score}</div><div class="score-of">de ${tot}</div></div>
+      <div class="score-ttl">${ttl}</div><div class="score-msg">${msg}</div>
+      <div class="btn-row" style="justify-content:center">
+        <button class="btn" onclick="initQuiz('${key}','${dr}','${areaId}')">↺ Intentar de nuevo</button>
+      </div>
+    </div></div>`;
+}
+
+// ════════════════════════════════
+//  RISK
+// ════════════════════════════════
+const STEPS=[
+  {t:'1. Definir Alcance',d:'Delimita qué sistemas, procesos y áreas entran en el análisis. Sin alcance claro el proceso se vuelve inmanejable.',i:['Análisis de procesos de producción','Análisis del proceso de compra','Análisis de activos de toda la empresa']},
+  {t:'2. Identificar Activos',d:'¿Qué protegemos? Un activo es cualquier elemento con valor para la organización.',i:['Sistemas y servidores','Dispositivos de red','Personal: empleados y proveedores','Datos y bases de datos','Aplicaciones y software crítico']},
+  {t:'3. Identificar Amenazas',d:'¿Qué puede pasar? Enumerar todas las circunstancias desfavorables posibles.',i:['Ransomware / código malicioso','Acceso no autorizado (interno/externo)','Phishing e ingeniería social','Ataques DoS / DDoS','Desastres naturales (inundación, incendio)','Robo o fuga de información']},
+  {t:'4. Identificar Vulnerabilidades',d:'¿Dónde somos débiles? Fallos que podrían ser aprovechados por las amenazas.',i:['Contraseñas débiles o por defecto','Sin segmentación de red','Software sin parchear','Sin MFA/2FA','Personal sin capacitación','Sin cifrado en datos sensibles']},
+  {t:'5. Calcular el Riesgo',d:'Riesgo = Probabilidad × Impacto (escala 1–5). Permite priorizar qué atender primero.',i:['1–4 → Bajo: monitorear','5–9 → Medio: considerar controles','10–14 → Alto: implementar controles','15–25 → Crítico: acción inmediata']},
+  {t:'6. Tratar el Riesgo',d:'¿Qué hacemos? Cuatro opciones de tratamiento para cada riesgo identificado.',i:['Mitigar: implementar controles (parches, 2FA, cifrado…)','Aceptar: si el riesgo es bajo y el costo es alto','Transferir: seguros cibernéticos o tercerización','Eliminar: cesar la actividad que genera el riesgo']},
+];
+function initRisk(){
+  showStep(0,document.querySelectorAll('.spill')[0]);
+  const threats=['Acceso no autorizado','Ataque ransomware','Código malicioso','DoS / DDoS','Espionaje industrial','Fuga de información','Phishing e ingeniería social','Robo de credenciales','Sabotaje interno','Desastre natural','Pérdida de electricidad','Errores de usuario','Malversación y fraude','Fallo de comunicaciones','Software no autorizado'];
+  const vulns=['Contraseñas débiles o por defecto','Sin autenticación multifactor','Sin segmentación de red','Software sin parchear','Sin cifrado en datos sensibles','Respaldos sin probar','Personal sin capacitación','Privilegios excesivos','Config insegura de red','Sin monitoreo IDS/IPS','Sin políticas de seguridad','Sin pentests periódicos','Sin control de acceso físico','Software no documentado'];
+  document.getElementById('threats-grid').innerHTML=threats.map(t=>`<div class="tgi">${t}</div>`).join('');
+  document.getElementById('vulns-grid').innerHTML=vulns.map(v=>`<div class="tgi v">${v}</div>`).join('');
+}
+function showStep(idx,el){
+  document.querySelectorAll('.spill').forEach(p=>p.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const s=STEPS[idx];
+  document.getElementById('step-det-wrap').innerHTML=`
+    <div class="step-det show"><h4>${s.t}</h4><p>${s.d}</p><ul>${s.i.map(i=>`<li>${i}</li>`).join('')}</ul></div>`;
+}
+
+// ════════════════════════════════
+//  XP
+// ════════════════════════════════
+function addXP(pts){
+  xp+=pts;
+  document.getElementById('xpv').textContent=xp;
+  document.getElementById('xpf').style.width=Math.min(100,(xp%500)/5)+'%';
+}
+</script>
+</body>
+</html>
